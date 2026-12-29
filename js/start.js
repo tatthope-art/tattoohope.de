@@ -90,9 +90,19 @@ const spark=dust($('.hero .dust'),HOVER?60:30);dust($('.end .dust'),HOVER?70:34)
  R.ready.then(()=>{clearTimeout(to);if(late)return;size();go=true;t0=performance.now();root.classList.add('gl');kick()}).catch(()=>{});
  addEventListener('resize',()=>{if(go)size()});
  if(HOVER)hero.addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;free=performance.now()+2500});
+ /* Handy: Logo folgt der Neigung. Mitte ist immer die Haltung, in der man das Handy gerade hält. Daten bleiben im Gerät. */
+ let sensor=false,nx=null,np=0,st=0;
+ function tilt(e){if(e.beta==null||e.gamma==null)return;const r=Math.PI/180,b=e.beta*r,g=e.gamma*r,a=((screen.orientation&&screen.orientation.angle)||0)*r;
+  const X=Math.cos(b)*Math.sin(g),Y=-Math.sin(b),Z=-Math.cos(b)*Math.cos(g),x=X*Math.cos(a)-Y*Math.sin(a),y=X*Math.sin(a)+Y*Math.cos(a),p=Math.atan2(-y,-Z),t=performance.now();
+  if(nx===null||t-st>1500){nx=x;np=p}const w=1-Math.exp(-Math.min(t-st,100)/7000);st=t;
+  let dp=p-np;dp=Math.atan2(Math.sin(dp),Math.cos(dp));nx+=(x-nx)*w;np+=dp*w;mx=cl((x-nx)*4,-1.25,1.25);my=cl(dp*2.8,-1.25,1.25);sensor=true;free=t+1000}
+ if(!HOVER&&!RM&&window.DeviceOrientationEvent){const D=DeviceOrientationEvent,hint=$('#kipp');addEventListener('deviceorientation',tilt);
+  /* iPhone gibt den Sensor erst nach Antippen und Erlaubnis frei */
+  if(typeof D.requestPermission==='function'){const ask=()=>{box.removeEventListener('click',ask);hint.hidden=true;if(!sensor)D.requestPermission().catch(()=>{})};
+   box.addEventListener('click',ask);hint.addEventListener('click',ask);R.ready.then(()=>setTimeout(()=>{if(late)return;if(sensor)box.removeEventListener('click',ask);else hint.hidden=false},2200)).catch(()=>{})}}
  function f(t){if(!on||!go){run=false;return}if(pt&&t-pt<200){sum+=t-pt;if(++cnt===45){if(sum/45>21&&q>1){q-=.35;size()}sum=cnt=0}}pt=t;const s=(t-t0)/1000,idle=t>free,k=cl(scrollY/innerHeight,0,1);
-  const gx=idle?Math.sin(s*.55)*.75:mx,gy=idle?Math.sin(s*.4+1)*.4:my;cx+=(gx-cx)*.045;cy+=(gy-cy)*.045;
-  const inr=cl(s/2.3,0,1);R.intro=inr<1?inr:1;R.rot=[cx*.19,cy*.09+k*.3+(1-ez(cl(s/2.6,0,1)))*.3];R.L=[cx*1.15,-cy*.7+k*1.1];
+  const wx=Math.sin(s*.55),wy=Math.sin(s*.4+1),gx=idle?wx*.75:mx+(sensor?wx*.15:0),gy=idle?wy*.4:my+(sensor?wy*.1:0),e=sensor&&!idle?.1:.045;cx+=(gx-cx)*e;cy+=(gy-cy)*e;
+  const inr=cl(s/2.3,0,1);R.intro=inr<1?inr:1;R.rot=[cx*(sensor?.3:.19),cy*(sensor?.17:.09)+k*.3+(1-ez(cl(s/2.6,0,1)))*.3];R.L=[cx*1.15,-cy*.7+k*1.1];
   const w=(s%8.5-3.2)/1.7;R.sweep=w>0&&w<1?-.2+w*1.8:-9;R.draw();
   if(inr<.86){const r=box.getBoundingClientRect(),o=hero.getBoundingClientRect(),b=inr*1.6;for(let i=0;i<2;i++){const y=.12+Math.random()*.75,x=b-(1-y)*.35;if(x>.04&&x<.96)spark(r.left-o.left+x*r.width,r.top-o.top+y*r.height)}}
   requestAnimationFrame(f)}
